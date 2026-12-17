@@ -544,12 +544,54 @@
         padding: 8px 14px;
         border-radius: 30px;
       }
-      iframe {
+      .player-wrap {
+        position: relative;
+        display: flex;
+        flex: 1;
+        min-height: 0;
+      }
+      .player-wrap iframe {
         flex: 1;
         width: 100%;
         border: 0;
         border-radius: 14px;
         background: #000;
+      }
+      .game-loader {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 18px;
+        border-radius: 14px;
+        background: radial-gradient(circle at 50% 42%, #17402f, #07140e 72%);
+        color: var(--w);
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        transition: opacity 0.25s, visibility 0.25s;
+      }
+      .game-loader.done {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .loader-icon {
+        font-size: 52px;
+        animation: pop 0.7s infinite alternate ease-in-out;
+      }
+      .loader-ring {
+        width: 42px;
+        height: 42px;
+        border: 4px solid #ffffff30;
+        border-top-color: var(--y);
+        border-right-color: var(--c);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to { transform: rotate(360deg); }
       }
       @keyframes twinkle {
         50% {
@@ -674,7 +716,10 @@
   <footer>Happy holidays from Arcade Club. Pick a game and have fun. 🎄</footer>
   <dialog id="dlg" aria-labelledby="title">
     <div class="mbar"><h3 id="title"></h3><div><button id="restart">↻ Restart</button><button id="full">⛶ Fullscreen</button><button id="close">✕ Close</button></div></div>
-    <iframe id="player" title="Selected game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+    <div class="player-wrap">
+      <div class="game-loader" id="game-loader" role="status" aria-live="polite"><span class="loader-icon" id="loader-icon" aria-hidden="true">🎮</span><span class="loader-ring" aria-hidden="true"></span><span>LOADING GAME…</span></div>
+      <iframe id="player" title="Selected game" allow="fullscreen; autoplay; gamepad" allowfullscreen></iframe>
+    </div>
   </dialog>
   <script>
     const $ = (id) => document.getElementById(id);
@@ -747,6 +792,8 @@
     function play(index) {
       const game = games[index];
       $("title").textContent = game[1];
+      $("loader-icon").textContent = game[2];
+      $("game-loader").classList.remove("done");
       player.src = `${game[0]}.html`;
       dialog.showModal();
       document.body.style.overflow = "hidden";
@@ -761,6 +808,7 @@
     $("restart").addEventListener("click", () => { if (player.src && player.src !== "about:blank") player.src = player.src; });
     $("full").addEventListener("click", () => player.requestFullscreen?.());
     player.addEventListener("load", () => {
+      $("game-loader").classList.add("done");
       try { player.contentWindow.addEventListener("keydown", (event) => { if (event.key === "Escape") dialog.close(); }); } catch {}
     });
     $("skip").addEventListener("click", () => $("splash").classList.add("done"));
